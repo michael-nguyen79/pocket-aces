@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     concurrency:
       group: r2-build-${{ github.ref }}
@@ -45,7 +45,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: michael-nguyen79/funny-games-infra
-          ref: 010aef6a0db8371c8235001ab89aeda32fc9351b
+          ref: a19863397bab70269b3648632993d51dff262bff
           path: .platform
           persist-credentials: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
@@ -72,12 +72,12 @@ jobs:
   publish:
     needs: build
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    uses: michael-nguyen79/funny-games-infra/.github/workflows/publish-game.yml@010aef6a0db8371c8235001ab89aeda32fc9351b
+    uses: michael-nguyen79/funny-games-infra/.github/workflows/publish-game.yml@a19863397bab70269b3648632993d51dff262bff
     with:
       game-id: pocket-aces
       release-id: ${{ needs.build.outputs.release-id }}
       artifact-name: ${{ needs.build.outputs.artifact-name }}
-      tooling-ref: 010aef6a0db8371c8235001ab89aeda32fc9351b
+      tooling-ref: a19863397bab70269b3648632993d51dff262bff
     secrets:
       AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
       AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
