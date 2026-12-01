@@ -18,33 +18,9 @@ pnpm ip-audit     # fails if any tracked file contains third-party franchise ter
 
 ## Deploy
 
-### Funny Games releases
+The Funny Games portal channel uses immutable complete R2 releases. Build with `GAME_RELEASE_ID=<sha>-<run>-<attempt>` and `GAME_BASE_PATH=/releases/<release-id>/`, then package the checked `dist/`. The `R2 release` workflow performs checks, build, nested browser smoke and publication; catalog promotion is separate. Production builds omit imported private packs and preserve game, artwork and font notices.
 
-Set the release ID and Vite base before building. The static files in `dist/` are served at that base, with `index.html` as the game entrypoint and `import.html` for importing older saves.
-
-```sh
-export GAME_RELEASE_ID="$(git rev-parse HEAD)-1-1"
-export GAME_BASE_PATH="/releases/$GAME_RELEASE_ID/"
-pnpm install --frozen-lockfile
-pnpm build
-pnpm ip-audit
-pnpm test
-pnpm exec playwright install chromium
-pnpm test:release
-```
-
-Keep `INCLUDE_PACKS` unset for public releases. The release smoke test serves the existing `dist/` under `GAME_BASE_PATH` and checks browser requests and save import against that artifact.
-
-### Standalone deployment
-
-The app is a static SPA. `wrangler.jsonc` serves `dist/` from a Cloudflare Worker with static assets (no bindings, no secrets):
-
-```sh
-pnpm exec wrangler login   # once
-pnpm run deploy            # vite build && wrangler deploy
-```
-
-Pass your own domain at deploy time (`pnpm run deploy --domain play.example.com`) or add a `routes` entry to `wrangler.jsonc`. Any static host works too.
+`wrangler.jsonc` and `pnpm run deploy` remain available for an independent standalone Workers Static Assets deployment. They are not used by the portal release channel.
 
 ## How content works
 
@@ -102,3 +78,7 @@ Imported packs live in `public/packs/` (gitignored) and can be switched on in Se
 - Code: [MIT](LICENSE), © Anshu Chimala.
 - Art (`public/art/`, `public/favicon.svg`, `docs/` and the procedural generators' output): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The images in `public/art/` were made with an image model from the prompts in `scripts/art-prompts.json`.
 - Fonts in `public/fonts/` are under the SIL Open Font License 1.1; see the license files next to them.
+
+## Funny Games release channel
+
+The `R2 release` workflow checks and builds the game once, freezes its exact release prefix, smoke-tests an object-store-style server, and uploads the artifact. Only a trusted default-branch push publishes to the game-specific R2 bucket. Production AWS_ACCESS_KEY_ID/AWS_SECRET_ACCESS_KEY secrets are environment-scoped to one bucket. Uploads do not automatically promote the portal catalog; review and pin the ready receipt in the control repository. Complete versioned entrypoints end in `index.html`; old releases are retained for rollback and installed PWAs.
