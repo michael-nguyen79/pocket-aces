@@ -17,6 +17,7 @@
     "import-pack": "node scripts/import-pack.mjs",
     "ip-audit": "node scripts/ip-audit.mjs",
     "test": "tsx scripts/test-hands.ts",
+    "test:release": "node --test scripts/test-release.mjs",
     "gen-art": "node scripts/gen-art.mjs"
   },
   "dependencies": {

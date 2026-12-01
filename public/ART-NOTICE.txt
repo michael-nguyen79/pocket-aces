@@ -1,0 +1,9 @@
+Pocket Aces artwork
+© Anshu Chimala
+
+The generated artwork in art/, the favicon.svg image, and the artwork drawn
+by the game's procedural generators are licensed under Creative Commons
+Attribution 4.0 International (CC BY 4.0).
+https://creativecommons.org/licenses/by/4.0/
+
+The images in art/ were made with an image model from the project's art prompts.

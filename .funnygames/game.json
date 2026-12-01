@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "pocket-aces",
+  "outputDir": "dist",
+  "entrypoint": "index.html",
+  "saveSchemaVersion": 1
+}
