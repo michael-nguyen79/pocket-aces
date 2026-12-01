@@ -55,6 +55,10 @@ jobs:
         working-directory: .platform
       - run: npx playwright install --with-deps chromium
         working-directory: .platform
+      - name: Verify release paths, save import and distribution notices
+        run: pnpm test:release
+        env:
+          GAME_BASE_PATH: /releases/${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}/
       - name: Freeze and smoke-test checked build
         run: |
           mkdir -p .release
