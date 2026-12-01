@@ -6,15 +6,19 @@ import fs from 'node:fs';
 const includePacks = process.env.INCLUDE_PACKS === '1';
 
 /**
- * Locally imported third-party packs live in public/packs/ so the dev server can serve them, but they must
- * never ship: drop them from the production output (set INCLUDE_PACKS=1 only for a private local build).
+ * Ship the source license with the build. The dev server serves locally imported packs from public/packs/.
+ * Production output includes those packs only when INCLUDE_PACKS=1 is set for a private local build.
  */
-function excludeImportedPacks(): Plugin {
+function prepareProductionFiles(): Plugin {
   let outDir = 'dist';
   return {
-    name: 'exclude-imported-packs',
+    name: 'prepare-production-files',
     apply: 'build',
     configResolved(c) { outDir = path.resolve(c.root, c.build.outDir); },
+    generateBundle() {
+      const source = fs.readFileSync(path.resolve(__dirname, 'LICENSE'));
+      this.emitFile({ type: 'asset', fileName: 'LICENSE.txt', source });
+    },
     closeBundle() {
       if (includePacks) return;
       fs.rmSync(path.join(outDir, 'packs'), { recursive: true, force: true });
@@ -24,7 +28,7 @@ function excludeImportedPacks(): Plugin {
 
 export default defineConfig({
   base: process.env.GAME_BASE_PATH || '/',
-  plugins: [react(), excludeImportedPacks()],
+  plugins: [react(), prepareProductionFiles()],
   define: { 'import.meta.env.INCLUDE_PACKS': JSON.stringify(includePacks) },
   resolve: { alias: { '@': path.resolve(__dirname, 'src') } },
   build: {

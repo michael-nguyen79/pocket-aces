@@ -15,6 +15,7 @@ const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 const mime = {
   '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
   '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2',
+  '.txt': 'text/plain; charset=utf-8',
 };
 
 const server = createServer(async (req, res) => {
@@ -41,6 +42,25 @@ before(async () => {
 after(async () => {
   await browser?.close();
   await new Promise((resolve) => server.close(resolve));
+});
+
+test('the release serves the full source MIT license', async () => {
+  const sourceLicense = await readFile(new URL('../LICENSE', import.meta.url), 'utf8');
+  const response = await fetch(`${origin}${base}LICENSE.txt`);
+  assert.equal(response.status, 200, 'LICENSE.txt');
+  assert.equal(await response.text(), sourceLicense);
+});
+
+test('the release serves the artwork author, scope, and CC BY 4.0 license', async () => {
+  const response = await fetch(`${origin}${base}ART-NOTICE.txt`);
+  assert.equal(response.status, 200, 'ART-NOTICE.txt');
+  const notice = await response.text();
+  assert.match(notice, /©\s*Anshu Chimala/);
+  assert.match(notice, /CC BY 4\.0/);
+  assert.match(notice, /https:\/\/creativecommons\.org\/licenses\/by\/4\.0\//);
+  assert.match(notice, /\bart\//);
+  assert.match(notice, /\bfavicon\.svg\b/);
+  assert.match(notice, /\bprocedural\b/i);
 });
 
 test('the release loads art and fonts and opens a game screen without leaving its base', async (t) => {
