@@ -4,6 +4,7 @@
 // Only keys from the first build are accepted, and only into a browser with no progress here yet; the normal
 // save migration then runs when the game loads.
 import { isLegacyKey } from './game/legacy-hash';
+import { publicAsset } from './public-paths';
 
 const NEW = 'pocketaces.';
 
@@ -30,4 +31,6 @@ async function receive(): Promise<void> {
   if (n) localStorage.removeItem(NEW + 'migrated'); // let the migration run on these keys
 }
 
-receive().catch(() => { /* a bad payload just means a fresh start */ }).finally(() => location.replace('/'));
+receive().catch(() => { /* a bad payload just means a fresh start */ }).finally(() => {
+  location.replace(import.meta.env.BASE_URL === '/' ? '/' : publicAsset('index.html'));
+});

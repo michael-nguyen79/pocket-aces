@@ -18,6 +18,25 @@ pnpm ip-audit     # fails if any tracked file contains third-party franchise ter
 
 ## Deploy
 
+### Funny Games releases
+
+Set the release ID and Vite base before building. The static files in `dist/` are served at that base, with `index.html` as the game entrypoint and `import.html` for importing older saves.
+
+```sh
+export GAME_RELEASE_ID="$(git rev-parse HEAD)-1-1"
+export GAME_BASE_PATH="/releases/$GAME_RELEASE_ID/"
+pnpm install --frozen-lockfile
+pnpm build
+pnpm ip-audit
+pnpm test
+pnpm exec playwright install chromium
+pnpm test:release
+```
+
+Keep `INCLUDE_PACKS` unset for public releases. The release smoke test serves the existing `dist/` under `GAME_BASE_PATH` and checks browser requests and save import against that artifact.
+
+### Standalone deployment
+
 The app is a static SPA. `wrangler.jsonc` serves `dist/` from a Cloudflare Worker with static assets (no bindings, no secrets):
 
 ```sh

@@ -1,5 +1,6 @@
 // Active content registry. The engine and UI read names/art through these helpers so a pack
 // (or an optional overlay) can be swapped at runtime without touching game logic.
+import { importedPackAsset } from '../public-paths';
 import { DEFAULT_PACK } from './default';
 import type { ContentPack, PackOverlay, PipText } from './types';
 
@@ -59,7 +60,7 @@ export const Art = {
     const o = overlay?.pips?.[id];
     if (o) {
       const u = opts.back ? (opts.shiny ? o.backShiny ?? o.back : o.back) : opts.shiny ? o.spriteShiny ?? o.sprite : o.sprite;
-      if (u) return u;
+      if (u) return importedPackAsset(u);
     }
     return pack.art.pip(id, opts);
   },
@@ -71,6 +72,6 @@ export const Art = {
   },
   shinyFilter: 'hue-rotate(150deg) saturate(1.3)',
   portrait(id: string): string { return pack.art.portrait(id); },
-  icon(id: string): string { return overlay?.items?.[id]?.icon ?? pack.art.icon(id); },
+  icon(id: string): string { return importedPackAsset(overlay?.items?.[id]?.icon ?? pack.art.icon(id)); },
   backdrop(id: string): string { return pack.art.backdrop(id); },
 };

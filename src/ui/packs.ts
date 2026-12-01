@@ -2,6 +2,7 @@
 // public/packs/index.json (the installed packs) and public/packs/<id>/manifest.json (a PackOverlay).
 // Nothing here ships with the game: with no packs installed, the list stays empty and the UI hides the picker.
 import { setOverlay, type PackOverlay } from '@/content';
+import { importedPackAsset, publicAsset } from '@/public-paths';
 import { getState, updateSettings } from './store';
 
 export interface InstalledPack { id: string; label: string; manifest: string }
@@ -30,7 +31,7 @@ export async function activatePack(id: string): Promise<boolean> {
   if (!p) return false;
   let o = cache.get(id);
   if (!o) {
-    const m = await getJson<PackOverlay>(p.manifest);
+    const m = await getJson<PackOverlay>(importedPackAsset(p.manifest));
     if (!m) return false;
     o = m;
     cache.set(id, o);
@@ -41,7 +42,9 @@ export async function activatePack(id: string): Promise<boolean> {
 }
 
 export async function initPacks(): Promise<void> {
-  const idx = await getJson<{ packs?: InstalledPack[] }>('/packs/index.json');
+  const idx = import.meta.env.DEV || import.meta.env.INCLUDE_PACKS
+    ? await getJson<{ packs?: InstalledPack[] }>(publicAsset('packs/index.json'))
+    : null;
   installed = idx?.packs ?? [];
   for (const l of listeners) l();
   const want = getState().settings.overlay;

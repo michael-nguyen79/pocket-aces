@@ -3,6 +3,8 @@ import react from '@vitejs/plugin-react';
 import path from 'node:path';
 import fs from 'node:fs';
 
+const includePacks = process.env.INCLUDE_PACKS === '1';
+
 /**
  * Locally imported third-party packs live in public/packs/ so the dev server can serve them, but they must
  * never ship: drop them from the production output (set INCLUDE_PACKS=1 only for a private local build).
@@ -14,14 +16,16 @@ function excludeImportedPacks(): Plugin {
     apply: 'build',
     configResolved(c) { outDir = path.resolve(c.root, c.build.outDir); },
     closeBundle() {
-      if (process.env.INCLUDE_PACKS === '1') return;
+      if (includePacks) return;
       fs.rmSync(path.join(outDir, 'packs'), { recursive: true, force: true });
     },
   };
 }
 
 export default defineConfig({
+  base: process.env.GAME_BASE_PATH || '/',
   plugins: [react(), excludeImportedPacks()],
+  define: { 'import.meta.env.INCLUDE_PACKS': JSON.stringify(includePacks) },
   resolve: { alias: { '@': path.resolve(__dirname, 'src') } },
   build: {
     outDir: 'dist', assetsInlineLimit: 0, sourcemap: false,
